@@ -4,13 +4,7 @@
 
 from collections import namedtuple
 import datetime
-
-try:
-    from functools import cache
-except ImportError:  # Remove when support for Python 3.8 is dropped
-    from functools import lru_cache
-    cache = lru_cache(maxsize=None)
-
+from functools import cache
 import logging
 from platform import python_version
 import time
