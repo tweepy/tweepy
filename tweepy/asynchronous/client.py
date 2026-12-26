@@ -657,7 +657,7 @@ class AsyncClient(AsyncBaseClient):
         place_id=None, media_ids=None, media_tagged_user_ids=None,
         poll_duration_minutes=None, poll_options=None, quote_tweet_id=None,
         exclude_reply_user_ids=None, in_reply_to_tweet_id=None,
-        reply_settings=None, text=None, user_auth=True
+        reply_settings=None, text=None, user_auth=True, community_id=None
     ):
         """Creates a Tweet on behalf of an authenticated user.
 
@@ -701,6 +701,9 @@ class AsyncClient(AsyncBaseClient):
             ``media.media_ids`` is not present.
         user_auth : bool
             Whether or not to use OAuth 1.0a User Context to authenticate
+        community_id : int | str | None
+            The ID of the Community to tweet in. The authenticated user must be a
+            member of the Community.
 
         Returns
         -------
@@ -718,6 +721,9 @@ class AsyncClient(AsyncBaseClient):
 
         if direct_message_deep_link is not None:
             json["direct_message_deep_link"] = direct_message_deep_link
+
+        if community_id is not None:
+            json["community_id"] = community_id
 
         if for_super_followers_only is not None:
             json["for_super_followers_only"] = for_super_followers_only
