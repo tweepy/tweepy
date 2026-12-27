@@ -3,6 +3,7 @@ import shutil
 import time
 import unittest
 from ast import literal_eval
+from unittest.mock import patch
 
 from config import tape, TweepyTestCase, username
 from tweepy import API, FileCache, MemoryCache
@@ -103,6 +104,18 @@ class TweepyAPITests(TweepyTestCase):
     @tape.use_cassette('testmediauploadpng.yaml')
     def testmediauploadpng(self):
         self.api.media_upload('assets/banner.png')
+
+    @patch.dict('sys.modules', imghdr=None)
+    def test_media_upload_unknown_file_type(self):
+        with open('assets/banner.png', 'rb') as image:
+            with patch.object(self.api, 'simple_upload') as upload:
+                result = self.api.media_upload('banner', file=image)
+
+            self.assertIs(result, upload.return_value)
+            upload.assert_called_once_with(
+                'banner', file=image, media_category=None,
+                additional_owners=None
+            )
 
     @tape.use_cassette('testmediauploadgif.yaml')
     def testmediauploadgif(self):
