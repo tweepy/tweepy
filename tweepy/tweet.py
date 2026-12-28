@@ -191,6 +191,7 @@ class Tweet(HashableID, DataMapping):
 
         self.edit_controls = data.get("edit_controls")
         if self.edit_controls is not None:
+            self.edit_controls = self.edit_controls.copy()
             self.edit_controls["edits_remaining"] = int(
                 self.edit_controls["edits_remaining"]
             )
