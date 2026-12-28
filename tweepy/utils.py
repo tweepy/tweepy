@@ -13,4 +13,4 @@ def list_to_csv(item_list):
 def parse_datetime(datetime_string):
     return datetime.datetime.strptime(
         datetime_string, "%Y-%m-%dT%H:%M:%S.%f%z"
-    ).replace(tzinfo=datetime.timezone.utc)
+    ).astimezone(datetime.timezone.utc)
