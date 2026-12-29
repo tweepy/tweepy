@@ -7,6 +7,7 @@ from math import inf
 import aiohttp
 
 from tweepy.client import Response
+from tweepy.pagination import _pagination_token_param
 
 
 class AsyncPaginator:
@@ -118,14 +119,7 @@ class AsyncPaginationIterator:
         if self.count >= self.limit or self.count and pagination_token is None:
             raise StopAsyncIteration
 
-        # https://twittercommunity.com/t/why-does-timeline-use-pagination-token-while-search-uses-next-token/150963
-        if self.method.__name__ in (
-            "search_all_tweets", "search_recent_tweets",
-            "get_all_tweets_count"
-        ):
-            self.kwargs["next_token"] = pagination_token
-        else:
-            self.kwargs["pagination_token"] = pagination_token
+        self.kwargs[_pagination_token_param(self.method)] = pagination_token
 
         response = await self.method(*self.args, **self.kwargs)
 
