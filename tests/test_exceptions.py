@@ -101,5 +101,25 @@ class TooManyRequestsTests(unittest.TestCase):
         self.assertEqual(exception2.reset_time, self.test_reset_time)
 
 
+class HTTPExceptionTests(unittest.TestCase):
+    def test_invalid_response_type(self):
+        for response in ("oops", None, 404, {"status_code": 404}):
+            with self.subTest(response=response):
+                with self.assertRaisesRegex(
+                    TypeError,
+                    "Expected requests.Response or "
+                    "aiohttp.ClientResponse object, got "
+                    f"{type(response).__name__}",
+                ):
+                    HTTPException(response)
+
+    def test_aiohttp_style_response(self):
+        response = Mock(spec=["status", "reason"])
+        response.status = 404
+        response.reason = "Not Found"
+        exception = HTTPException(response, response_json={})
+        self.assertEqual(str(exception), "404 Not Found")
+
+
 if __name__ == '__main__':
     unittest.main()
