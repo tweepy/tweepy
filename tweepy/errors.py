@@ -46,8 +46,15 @@ class HTTPException(TweepyException):
         try:
             status_code = response.status_code
         except AttributeError:
-            # response is an instance of aiohttp.ClientResponse
-            status_code = response.status
+            try:
+                # response is an instance of aiohttp.ClientResponse
+                status_code = response.status
+            except AttributeError:
+                raise TypeError(
+                    "Expected requests.Response or "
+                    "aiohttp.ClientResponse object, got "
+                    f"{type(response).__name__}"
+                ) from None
 
         if response_json is None:
             try:
