@@ -2,11 +2,23 @@
 # Copyright 2009-2023 Joshua Roesslein
 # See LICENSE for details.
 
+from functools import partial
 from math import inf
 
 import requests
 
 from tweepy.client import Response
+
+
+def _pagination_token_param(method):
+    # Search endpoints use next_token instead of pagination_token.
+    while isinstance(method, partial):
+        method = method.func
+    if method.__name__ in (
+        "search_all_tweets", "search_recent_tweets", "get_all_tweets_count"
+    ):
+        return "next_token"
+    return "pagination_token"
 
 
 class Paginator:
@@ -114,14 +126,7 @@ class PaginationIterator:
         if self.count >= self.limit or self.count and pagination_token is None:
             raise StopIteration
 
-        # https://twittercommunity.com/t/why-does-timeline-use-pagination-token-while-search-uses-next-token/150963
-        if self.method.__name__ in (
-            "search_all_tweets", "search_recent_tweets",
-            "get_all_tweets_count"
-        ):
-            self.kwargs["next_token"] = pagination_token
-        else:
-            self.kwargs["pagination_token"] = pagination_token
+        self.kwargs[_pagination_token_param(self.method)] = pagination_token
 
         response = self.method(*self.args, **self.kwargs)
 
